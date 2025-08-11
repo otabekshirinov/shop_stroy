@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+{% block title %}{{ p.name }} — Строй‑магазин{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="card aspect-[4/3] flex items-center justify-center bg-white overflow-hidden">
+    {% if p.image %}<img src="{{ p.image }}" alt="{{ p.name }}" class="w-full h-full object-cover">{% else %}<div class="text-6xl">🔧</div>{% endif %}
+  </div>
+  <div class="card">
+    <h1 class="text-2xl font-bold mb-2">{{ p.name }}</h1>
+    <div class="text-sm opacity-70 mb-4">{{ p.category.name if p.category else '' }}</div>
+    <div class="prose max-w-none mb-4">{{ p.description }}</div>
+    <div class="text-3xl font-bold mb-4">{{ '%.0f'|format(p.price) }} сум</div>
+    <form action="{{ url_for('main.cart_add') }}" method="post" class="flex gap-2">
+      <input type="hidden" name="product_id" value="{{ p.id }}"><input type="number" min="1" value="1" name="qty" class="w-24 px-3 py-2">
+      <button class="btn">Добавить в корзину</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

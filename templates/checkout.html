@@ -1,0 +1,27 @@
+
+{% extends "base.html" %}
+{% block title %}Оформление заказа — Строй‑магазин{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 card">
+    <h2 class="font-semibold mb-3">Состав заказа</h2>
+    <ul class="space-y-2">{% for it in items %}<li class="flex justify-between"><span>{{ it.product.name }} × {{ it.qty }}</span><span>{{ '%.0f'|format(it.line_total) }}</span></li>{% endfor %}</ul>
+    <div class="border-t mt-3 pt-3 text-right text-xl font-bold">Итого: {{ '%.0f'|format(total) }}</div>
+  </div>
+  <form method="post" class="card space-y-3">
+    <h2 class="font-semibold">Данные покупателя</h2>
+    <input name="name" class="px-3 py-2 w-full" placeholder="Имя" required>
+    <input name="phone" class="px-3 py-2 w-full" placeholder="Телефон" required>
+    <div class="grid grid-cols-2 gap-2">
+      <div><label class="block text-sm mb-1">Получение</label>
+        <select name="delivery_method" class="px-3 py-2 w-full" onchange="toggleAddress(this.value)"><option value="pickup" selected>Самовывоз</option><option value="delivery">Доставка</option></select></div>
+      <div><label class="block text-sm mb-1">Оплата</label>
+        <select name="payment_method" class="px-3 py-2 w-full"><option value="cash" selected>Наличные</option><option value="card">Карта (на месте)</option></select></div>
+    </div>
+    <div id="address_wrap" style="display:none;"><input name="address" class="mt-2 px-3 py-2 w-full" placeholder="Адрес доставки"></div>
+    <textarea name="comment" class="px-3 py-2 w-full" placeholder="Комментарий к заказу"></textarea>
+    <button class="btn w-full">Подтвердить заказ</button>
+  </form>
+</div>
+<script>function toggleAddress(v){document.getElementById('address_wrap').style.display=(v==='delivery')?'block':'none';}</script>
+{% endblock %}

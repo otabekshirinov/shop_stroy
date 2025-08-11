@@ -1,0 +1,10 @@
+
+{% extends "base.html" %}
+{% block title %}Расходы — Админ{% endblock %}
+{% block content %}
+<div class="card mb-6"><form method="post" class="grid md:grid-cols-4 gap-3">
+<input name="title" class="px-3 py-2" placeholder="Статья расхода"><input name="amount" type="number" step="0.01" class="px-3 py-2" placeholder="Сумма">
+<input name="date" type="datetime-local" class="px-3 py-2"><input name="note" class="px-3 py-2" placeholder="Примечание"><button class="btn md:col-span-4">Добавить</button></form></div>
+<div class="card overflow-x-auto"><table class="text-sm"><thead class="text-left opacity-70"><tr><th>ID</th><th>Статья</th><th>Сумма</th><th>Дата</th><th>Примечание</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.id }}</td><td>{{ r.title }}</td><td>{{ '%.0f'|format(r.amount) }}</td><td>{{ r.date.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ r.note }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

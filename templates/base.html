@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru" class="h-full" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% block title %}Строй-магазин{% endblock %}</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+
+  <!-- UI libs -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --bg1:#eef2ff; --bg2:#e0f2fe; --bg3:#ecfccb;
+      --card:rgba(255,255,255,.78);
+      --text:#0f172a; --muted:#475569; --border:rgba(2,6,23,.08);
+      --btn-bg:#f8fafc; --input-bg:#ffffff; --ring:#93c5fd;
+    }
+    html[data-theme="dark"]{
+      --bg1:#0b1220; --bg2:#0a1627; --bg3:#0e1b2c;
+      --card:rgba(17,24,39,.86);
+      --text:#e5e7eb; --muted:#94a3b8; --border:rgba(148,163,184,.18);
+      --btn-bg:#1f2937; --input-bg:#111827; --ring:#60a5fa;
+    }
+    body{
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 10% -10%,var(--bg1),transparent),
+        radial-gradient(1200px 800px at 90% 10%,var(--bg2),transparent),
+        radial-gradient(1000px 700px at 50% 120%,var(--bg3),transparent);
+      animation:floatBg 18s ease-in-out infinite;
+    }
+    @keyframes floatBg{
+      0%,100%{background-position:0 0,0 0,0 0}
+      50%{background-position:10px -10px,-15px 5px,0 20px}
+    }
+
+    .glass{
+      background:var(--card);
+      backdrop-filter:blur(12px);
+      border:1px solid var(--border);
+      box-shadow:0 8px 24px rgba(2,6,23,.06);
+    }
+    .btn{
+      padding:.6rem 1rem;
+      border-radius:.9rem;
+      border:1px solid var(--border);
+      background:var(--btn-bg);
+    }
+    .card{
+      border-radius:1.1rem;
+      padding:1rem;
+      background:var(--card);
+      backdrop-filter:blur(12px);
+      border:1px solid var(--border);
+      box-shadow:0 8px 30px rgba(2,6,23,.08);
+    }
+    input, select, textarea{
+      background:var(--input-bg);
+      border:1px solid var(--border);
+      border-radius:.75rem;
+      outline:none; color:var(--text);
+    }
+    input:focus, select:focus, textarea:focus{
+      box-shadow:0 0 0 3px var(--ring);
+    }
+
+    .grid-catalog{
+      display:grid; gap:1.5rem;
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    }
+    .badge{
+      padding:.125rem .5rem; border-radius:.5rem;
+      font-size:.75rem; border:1px solid var(--border)
+    }
+    .b-new{background:#dbeafe}
+    .b-accepted{background:#dcfce7}
+    .b-delivered{background:#fef9c3}
+    .b-cancelled{background:#fee2e2}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{border-top:1px solid var(--border);padding:.5rem}
+  </style>
+</head>
+<body class="min-h-full">
+  <!-- header -->
+  <header class="sticky top-0 z-30 glass border-b">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+      <a href="{{ url_for('main.home') }}" class="font-extrabold text-xl">🏗️ Строй-магазин</a>
+
+      <!-- поиск (desktop) -->
+      <form action="{{ url_for('main.home') }}" method="get" class="ml-auto hidden md:flex gap-2">
+        <input id="q" name="q" value="{{ q or '' }}" class="px-3 py-2 w-64" placeholder="Поиск товаров...">
+        <button class="btn">Найти</button>
+      </form>
+
+      <a class="btn" href="{{ url_for('main.cart_view') }}">🛒 Корзина</a>
+      <a class="btn" href="{{ url_for('main.orders_history') }}">📦 Мои заказы</a>
+      {% if session.get('is_admin') %}
+        <a class="btn" href="{{ url_for('admin.dashboard') }}">⚙️ Админ</a>
+        <a class="btn" href="{{ url_for('auth.logout') }}">Выйти</a>
+      {% endif %}
+      <button id="installBtn" class="btn" style="display:none">Установить</button>
+      <button id="themeToggle" class="btn" title="Тёмная тема">🌓</button>
+    </div>
+  </header>
+
+  <!-- content -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-2 mb-4">
+          {% for c,m in messages %}
+            <div class="p-3 rounded-xl {{ 'bg-green-100' if c=='ok' else 'bg-red-100' }}">{{ m }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="text-center text-sm opacity-70 pb-8">
+    © 2025 Строй-магазин — демо
+  </footer>
+
+  <script>
+    // тема
+    function applyTheme(t){
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('theme', t);
+    }
+    applyTheme(localStorage.getItem('theme') || 'light');
+    document.getElementById('themeToggle').onclick = () => {
+      const c = document.documentElement.getAttribute('data-theme');
+      applyTheme(c === 'light' ? 'dark' : 'light');
+    };
+
+    // PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/static/js/service-worker.js'));
+    }
+  </script>
+  <script src="/static/js/install.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+let d;const b=document.getElementById("installBtn");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();d=e;b&&(b.style.display="inline-flex")});b&&b.addEventListener("click",async()=>{if(!d)return;d.prompt();await d.userChoice;d=null;b.style.display="none"});

@@ -1,0 +1,16 @@
+
+{% extends "base.html" %}
+{% block title %}Статус заказа №{{ order.id }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto card">
+  <div class="flex items-center justify-between"><h1 class="text-xl font-bold">Заказ №{{ order.id }}</h1><span class="badge b-{{ order.status }}">{{ order.status }}</span></div>
+  <div class="text-sm opacity-70 mb-2">{{ order.date.strftime('%Y-%m-%d %H:%M') }}</div>
+  <div class="mb-2"><b>Покупатель:</b> {{ order.customer_name }} • {{ order.customer_phone }}</div>
+  <div class="mb-2"><b>Получение:</b> {{ 'Доставка' if order.delivery_method=='delivery' else 'Самовывоз' }}{% if order.delivery_method=='delivery' and order.address %} — {{ order.address }}{% endif %}</div>
+  <div class="mb-2"><b>Оплата:</b> {{ 'Наличные' if order.payment_method=='cash' else 'Карта (на месте)' }}</div>
+  {% if order.admin_note %}<div class="mb-2"><b>Комментарий администратора:</b> {{ order.admin_note }}</div>{% endif %}
+  <div class="border-t pt-3"><div class="font-semibold mb-2">Состав заказа</div>
+    <ul class="space-y-1">{% for it in order.items %}<li class="flex justify-between text-sm"><span>{{ it.product.name }} × {{ it.quantity }}</span><span>{{ '%.0f'|format(it.quantity*it.price) }}</span></li>{% endfor %}</ul>
+    <div class="text-right font-bold text-lg mt-2">Итого: {{ '%.0f'|format(order.total) }}</div></div>
+</div>
+{% endblock %}

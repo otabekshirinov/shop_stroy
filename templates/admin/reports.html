@@ -1,0 +1,14 @@
+
+{% extends "base.html" %}
+{% block title %}Отчёты — Админ{% endblock %}
+{% block content %}
+<form method="get" class="mb-4 flex gap-2"><input type="month" name="month" value="{{ month }}" class="px-3 py-2"><button class="btn glass">Показать</button><a class="btn glass" href="{{ url_for('admin.export_orders_xlsx') }}">Экспорт Excel</a></form>
+<div class="grid md:grid-cols-4 gap-6">
+  <div class="card"><div class="opacity-70 text-sm">Доход</div><div class="text-3xl font-bold">{{ '%.0f'|format(income) }}</div></div>
+  <div class="card"><div class="opacity-70 text-sm">Себестоимость</div><div class="text-3xl font-bold">{{ '%.0f'|format(cogs) }}</div></div>
+  <div class="card"><div class="opacity-70 text-sm">Расходы</div><div class="text-3xl font-bold">{{ '%.0f'|format(expenses) }}</div></div>
+  <div class="card"><div class="opacity-70 text-sm">Прибыль</div><div class="text-3xl font-bold">{{ '%.0f'|format(profit) }}</div></div>
+</div>
+<div class="card mt-6 overflow-x-auto"><h3 class="font-semibold mb-2">ТОП‑товары по выручке</h3><table class="text-sm"><thead class="text-left opacity-70"><tr><th>Товар</th><th>Кол‑во</th><th>Выручка</th></tr></thead>
+<tbody>{% for r in top %}<tr><td>{{ r.name }}</td><td>{{ r.qty }}</td><td>{{ '%.0f'|format(r.revenue) }}</td></tr>{% endfor %}{% if not top %}<tr><td class="opacity-70" colspan="3">Нет данных за выбранный месяц</td></tr>{% endif %}</tbody></table></div>
+{% endblock %}

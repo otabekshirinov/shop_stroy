@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+{% block title %}Заказ №{{ o.id }} — Админ{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 card">
+    <div class="flex items-center justify-between"><h1 class="text-xl font-bold">Заказ №{{ o.id }}</h1><span class="badge b-{{ o.status }}">{{ o.status }}</span></div>
+    <div class="text-sm opacity-70 mb-2">{{ o.date.strftime('%Y-%m-%d %H:%M') }}</div>
+    <div class="mb-2"><b>Клиент:</b> {{ o.customer_name }} • {{ o.customer_phone }}</div>
+    <div class="mb-2"><b>Получение:</b> {{ 'Доставка' if o.delivery_method=='delivery' else 'Самовывоз' }}{% if o.delivery_method=='delivery' and o.address %} — {{ o.address }}{% endif %}</div>
+    <div class="mb-2"><b>Оплата:</b> {{ 'Наличные' if o.payment_method=='cash' else 'Карта (на месте)' }}</div>
+    {% if o.comment %}<div class="mb-2"><b>Комментарий клиента:</b> {{ o.comment }}</div>{% endif %}
+    {% if o.admin_note %}<div class="mb-2"><b>Заметка админа:</b> {{ o.admin_note }}</div>{% endif %}
+    <div class="border-t pt-3"><div class="font-semibold mb-2">Состав заказа</div>
+      <table class="text-sm"><thead class="text-left"><tr><th>Товар</th><th class="w-24">Кол‑во</th><th class="w-28">Цена</th><th class="w-28">Сумма</th></tr></thead>
+      <tbody>{% for it in o.items %}<tr><td>{{ it.product.name }}</td><td>{{ it.quantity }}</td><td>{{ '%.0f'|format(it.price) }}</td><td>{{ '%.0f'|format(it.quantity*it.price) }}</td></tr>{% endfor %}</tbody></table>
+      <div class="text-right font-bold text-lg mt-2">Итого: {{ '%.0f'|format(o.total) }}</div></div>
+  </div>
+  <div class="card h-fit">
+    <form method="post" action="{{ url_for('admin.order_set_status', oid=o.id) }}" class="space-y-3">
+      <div><label class="block text-sm mb-1">Статус</label><select name="status" class="px-3 py-2 w-full">{% for s in ['new','accepted','delivered','cancelled'] %}<option value="{{ s }}" {% if o.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <div><label class="block text-sm mb-1">Заметка</label><textarea name="admin_note" class="px-3 py-2 w-full" placeholder="Напр.: доставим сегодня после 17:00"></textarea></div>
+      <button class="btn w-full">Сохранить</button>
+    </form>
+    <div class="text-sm opacity-70 mt-3">Клиент увидит изменения на странице <code>/order/{{ o.id }}</code>.</div>
+  </div>
+</div>
+{% endblock %}

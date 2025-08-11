@@ -1,0 +1,8 @@
+
+{% extends "base.html" %}
+{% block title %}Вход администратора{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto card"><h1 class="text-xl font-bold mb-4">Вход администратора</h1>
+<form method="post" class="space-y-3"><input name="username" class="px-3 py-2 w-full" placeholder="Логин" value="admin">
+<input name="password" type="password" class="px-3 py-2 w-full" placeholder="Пароль" value="admin"><input type="hidden" name="next" value="{{ next_url }}">
+<button class="btn w-full">Войти</button></form></div>{% endblock %}

@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+{% block title %}Заказы — Админ{% endblock %}
+{% block content %}
+<form method="get" action="{{ url_for('admin.orders') }}" class="mb-4 flex gap-2 items-center">
+  <select name="status" class="px-3 py-2" onchange="this.form.submit()">
+    <option value="" {{ '' == status and 'selected' or '' }}>Все статусы</option>
+    {% for s in ['new','accepted','delivered','cancelled'] %}
+      <option value="{{ s }}" {{ 'selected' if status==s else '' }}>{{ s }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit" class="btn glass">Фильтр</button>
+  <a class="btn glass" href="{{ url_for('admin.orders') }}">Сброс</a>
+  <a class="btn glass" href="{{ url_for('admin.export_orders_xlsx') }}">Экспорт Excel</a>
+</form>
+
+<div class="card overflow-x-auto"><table class="text-sm">
+<thead class="text-left opacity-70"><tr><th>ID</th><th>Дата</th><th>Клиент</th><th>Телефон</th><th>Сумма</th><th>Получение</th><th>Оплата</th><th>Статус</th><th class="w-32"></th></tr></thead>
+<tbody>{% for o in rows %}<tr><td>{{ o.id }}</td><td>{{ o.date.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ o.customer_name }}</td><td>{{ o.customer_phone }}</td><td>{{ '%.0f'|format(o.total) }}</td><td>{{ 'Доставка' if o.delivery_method=='delivery' else 'Самовывоз' }}</td><td>{{ 'Наличные' if o.payment_method=='cash' else 'Карта' }}</td><td><span class="badge b-{{ o.status }}">{{ o.status }}</span></td><td><a class="btn glass" href="{{ url_for('admin.order_detail', oid=o.id) }}">Открыть</a></td></tr>{% endfor %}{% if not rows %}<tr><td class="opacity-70" colspan="9">Нет заказов</td></tr>{% endif %}
+</tbody></table></div>
+{% endblock %}

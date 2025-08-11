@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+{% block title %}Админ — Строй‑магазин{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-3 gap-6">
+  <a class="card" href="{{ url_for('admin.products') }}"><div class="opacity-70 text-sm">Товары</div><div class="text-3xl font-bold">{{ prod_count }}</div></a>
+  <a class="card" href="{{ url_for('admin.categories') }}"><div class="opacity-70 text-sm">Категории</div><div class="text-3xl font-bold">{{ cat_count }}</div></a>
+  <a class="card" href="{{ url_for('admin.orders') }}"><div class="opacity-70 text-sm">Продажи</div><div class="text-3xl font-bold">{{ '%.0f'|format(orders_sum or 0) }} сум</div></a>
+</div>
+<div class="mt-6 flex gap-3 flex-wrap">
+  <a class="btn glass" href="{{ url_for('admin.orders') }}">Заказы</a>
+  <a class="btn glass" href="{{ url_for('admin.products') }}">Товары</a>
+  <a class="btn glass" href="{{ url_for('admin.categories') }}">Категории</a>
+  <a class="btn glass" href="{{ url_for('admin.purchases') }}">Закупки</a>
+  <a class="btn glass" href="{{ url_for('admin.expenses') }}">Расходы</a>
+  <a class="btn glass" href="{{ url_for('admin.reports') }}">Отчёты</a>
+  <a class="btn glass" href="{{ url_for('admin.analytics') }}">Аналитика</a>
+  <a class="btn glass" href="{{ url_for('admin.export_orders_xlsx') }}">Скачать отчёт (Excel)</a>
+</div>
+{% endblock %}

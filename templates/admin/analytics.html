@@ -1,0 +1,10 @@
+
+{% extends "base.html" %}
+{% block title %}Аналитика — Админ{% endblock %}
+{% block content %}
+<div class="card"><h2 class="font-semibold mb-2">Выручка по дням (последние 30 дней)</h2><canvas id="revChart" height="200"></canvas></div>
+<div class="card mt-6"><h2 class="font-semibold mb-2">Количество заказов</h2><canvas id="ordChart" height="200"></canvas></div>
+<div class="card mt-6 overflow-x-auto"><h3 class="font-semibold mb-2">ТОП‑10 товаров по выручке</h3><table class="text-sm"><thead class="text-left opacity-70"><tr><th>Товар</th><th>Кол‑во</th><th>Выручка</th></tr></thead>
+<tbody>{% for r in top %}<tr><td>{{ r.name }}</td><td>{{ r.qty }}</td><td>{{ '%.0f'|format(r.revenue) }}</td></tr>{% endfor %}{% if not top %}<tr><td class="opacity-70" colspan="3">Данных пока нет</td></tr>{% endif %}</tbody></table></div>
+<script>const d={{ days|tojson }},rv={{ revenue|tojson }},od={{ orders|tojson }};new Chart(document.getElementById('revChart').getContext('2d'),{type:'line',data:{labels:d,datasets:[{label:'Выручка',data:rv,fill:true}]},options:{plugins:{legend:{display:false}}}});new Chart(document.getElementById('ordChart').getContext('2d'),{type:'bar',data:{labels:d,datasets:[{label:'Заказы',data:od}]} ,options:{plugins:{legend:{display:false}}}});</script>
+{% endblock %}

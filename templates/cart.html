@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block title %}Корзина — Строй‑магазин{% endblock %}
+{% block content %}
+<form action="{{ url_for('main.cart_update') }}" method="post" class="space-y-4">
+  <div class="card overflow-x-auto">
+    <table class="text-sm">
+      <thead class="text-left opacity-70"><tr><th>Товар</th><th class="w-28">Кол‑во</th><th class="w-32">Цена</th><th class="w-32">Сумма</th></tr></thead>
+      <tbody>
+      {% for it in items %}
+        <tr><td>{{ it.product.name }}</td>
+          <td><input class="px-2 py-1 w-20" type="number" min="0" name="qty_{{ it.product.id }}" value="{{ it.qty }}"></td>
+          <td>{{ '%.0f'|format(it.product.price) }}</td><td class="font-semibold">{{ '%.0f'|format(it.line_total) }}</td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td></td><td></td><td>Итого:</td><td class="font-bold text-xl">{{ '%.0f'|format(total) }}</td></tr></tfoot>
+    </table>
+  </div>
+  <div class="flex gap-2"><button class="btn glass" type="submit">Обновить</button><a class="btn" href="{{ url_for('main.checkout') }}">Оформить заказ →</a></div>
+</form>
+{% endblock %}

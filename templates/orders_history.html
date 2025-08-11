@@ -1,0 +1,17 @@
+
+{% extends "base.html" %}
+{% block title %}Мои заказы{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto card">
+  <h1 class="text-xl font-bold mb-3">Мои заказы</h1>
+  <form method="get" class="flex gap-2 mb-4"><input name="phone" value="{{ phone }}" class="px-3 py-2 flex-1" placeholder="Введите телефон, например: +99890..."><button class="btn">Показать</button></form>
+  <div class="space-y-2">
+    {% for o in rows %}
+    <a class="block p-3 rounded-xl border hover:bg-white/20 transition" href="{{ url_for('main.order_status', oid=o.id) }}">
+      <div class="flex items-center justify-between"><div>#{{ o.id }} • {{ o.date.strftime('%Y-%m-%d %H:%M') }}</div><span class="badge b-{{ o.status }}">{{ o.status }}</span></div>
+      <div class="text-sm opacity-70">Итого: {{ '%.0f'|format(o.total) }} • {{ 'Доставка' if o.delivery_method=='delivery' else 'Самовывоз' }} • {{ 'Наличные' if o.payment_method=='cash' else 'Карта' }}</div>
+    </a>{% endfor %}
+    {% if phone and not rows %}<div class="opacity-70">Заказов не найдено.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
